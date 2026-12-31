@@ -6,6 +6,8 @@
 #include "gbc.h"
 #include "tools.h"
 #include "colors.h"
+#include "instructions_set.h"
+#include "memory.h"
 
 ////////////// Definitions /////////////
 
@@ -33,10 +35,22 @@ uint8_t read_ROM(gbc* core,  const uint32_t address) {
   return core->ROM->data[address];
 }
 
+void cycle(gbc* core){
+  clock_update(core);
+  core->opcode = read_ROM(core, core->Cregisters.PC);
+  core->Cregisters.PC += 1;
+  printf("instruction :" MAGENTA_VIBRANT " %02x\n" RESET, core->opcode);
+  instruction_process(core);
+}
 
 int main() {
   gbc* core = create_gbc("cgb-acid2.gbc"); 
   load_header(core);
+  /*for(int i = 0; i<6; i++){
+    cycle(core);
+  };*/
+  read_memory(core, 0x1C67);
+  
   kill_gbc(core);
   return 0;
 } 

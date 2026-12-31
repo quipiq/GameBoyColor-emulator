@@ -15,10 +15,33 @@ typedef struct rom {
   uint16_t RAM_size;
 } rom;
 
+typedef struct cpu_registers {
+  uint8_t A; // Accumulator registers  
+  uint8_t F; // Flag register 
+  uint8_t B; // tempory registers
+  uint8_t C; // tempory registers
+  uint8_t D; // tempory registers
+  uint8_t E; // tempory registers
+  uint8_t H; // tempory registers
+  uint8_t L; // tempory registers
+  uint16_t SP; // Stack pointe
+  uint16_t PC; // Program counter
+} cpu_registers; 
+
 typedef struct gbc {
   rom* ROM; // pointer to the ROM array
-  uint8_t registers[16]; // CPU registers
-  uint8_t memory[0x10]; // Memory of the CPU
+  uint8_t VRAM[2][0x2000]; // video RAM switchable
+  uint8_t* ERAM; // external RAM, its size depend on the header parameters
+  uint8_t WRAM[8][0x1000]; // work RAM, switchable bank
+  uint8_t OAM [0x00A0]; // Object Attribute Memory
+  uint8_t IO_registers [0x0080]; // I/0 registers, more details after
+  uint8_t HRAM [0x007F]; // High RAM
+  uint8_t IE; // Interrupt enable register
+  uint16_t ROM_bank;
+  uint8_t ERAM_bank;
+  uint8_t opcode;
+  cpu_registers Cregisters; // CPU registers
+  uint16_t clock; // intern clock of the CPU 
 } gbc;
 
 // Load the ROM file into the ROM memory of the gbc core

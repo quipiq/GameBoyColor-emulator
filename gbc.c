@@ -24,7 +24,7 @@ void load_ROM(gbc* core, const char* ROM_file) {
   fseek(flux, 0, SEEK_SET);
   
   if (!flux) {
-    printf(RED "Impossible to open the ROM :  %s\n" RESET, ROM_file);
+    printf(CRIMSON "Impossible to open the ROM :  %s\n" RESET, ROM_file);
   } else {
 
     int c; // We take this type because we read 1 byte par 1 byte with hexa values
@@ -45,7 +45,7 @@ void load_ROM(gbc* core, const char* ROM_file) {
 void load_header(gbc* core) {
   
   // Title of the game
-  printf("Title : " GRAS BLUE);
+  printf("Title : " BOLD SKY_BLUE);
   for(int i = 0x134; i<0x13E + 1; i++) {
     core->ROM->title[i-0x134] = (char) core->ROM->data[i];
     printf("%c", core->ROM->data[i]);
@@ -56,64 +56,64 @@ void load_header(gbc* core) {
   core->ROM->mono_mode = core->ROM->data[0x143];
   printf("Monochrome compatibility mode : ");
   if (core->ROM->mono_mode == 0x80){
-    printf(GREEN "ON\n" RESET);
+    printf(EMERALD "ON\n" RESET);
   } else {
-    printf(RED "OFF\n" RESET);
+    printf(CRIMSON "OFF\n" RESET);
   }
   
   // SGB compatibility
   core->ROM->sgb_mode = core->ROM->data[0x146];
   printf("SGB compatibility mode : ");
   if (core->ROM->sgb_mode == 0x03){
-    printf(GREEN "ON\n" RESET);
+    printf(EMERALD "ON\n" RESET);
   } else {
-    printf(RED "OFF\n" RESET);
+    printf(CRIMSON "OFF\n" RESET);
   }
   
   // Cartbridge type 
   core->ROM->cart_type = core->ROM->data[0x0147];
   printf("cartbridge type : ");
   if (core->ROM->cart_type == 0x00){
-    printf(YELLOW "ROM ONLY\n" RESET);
+    printf(GOLD "ROM ONLY\n" RESET);
   }
   
   // Size of ROM
   core->ROM->ROM_size = core->ROM->data[0x0148];
   printf("Rom size : ");
   if (core->ROM->ROM_size == 0x52){
-    printf(GREEN "1100 Kib\n" RESET);
+    printf(EMERALD "1100 Kib\n" RESET);
   } else if (core->ROM->ROM_size == 0x53){
-    printf(GREEN "1200 Kib\n" RESET);
+    printf(EMERALD "1200 Kib\n" RESET);
   } else if (core->ROM->ROM_size == 0x54){
-    printf(GREEN "1500 Kib\n" RESET);
+    printf(EMERALD "1500 Kib\n" RESET);
   } else {
-    printf(GREEN "%d Kib\n" RESET, 32*(1<<core->ROM->ROM_size));
+    printf(EMERALD "%d Kib\n" RESET, 32*(1<<core->ROM->ROM_size));
   };
   
   // Size of RAM
   core->ROM->RAM_size = core->ROM->data[0x0149]; 
   printf("RAM size : ");
   if (core->ROM->RAM_size == 0x00){
-    printf(GREEN "0 Kib\n" RESET);
+    printf(EMERALD "0 Kib\n" RESET);
   } else if (core->ROM->RAM_size == 0x01){
-    printf(GREEN "- Kib\n" RESET);
+    printf(EMERALD "- Kib\n" RESET);
   } else if (core->ROM->RAM_size == 0x02){
-    printf(GREEN "8 Kib\n" RESET);
+    printf(EMERALD "8 Kib\n" RESET);
   } else if (core->ROM->RAM_size == 0x03){
-    printf(GREEN "32 Kib\n" RESET);
+    printf(EMERALD "32 Kib\n" RESET);
   } else if (core->ROM->RAM_size == 0x4){
-    printf(GREEN "128 Kib\n" RESET);
+    printf(EMERALD "128 Kib\n" RESET);
   } else {
-    printf(GREEN "64 Kib\n" RESET);
+    printf(EMERALD "64 Kib\n" RESET);
   }
   
   // Destination code 
   core->ROM->dest_code = core->ROM->data[0x014A];
   printf("Code destination : ");
   if (core->ROM->dest_code == 0x00){
-    printf(BLUE "Japan\n" RESET);
+    printf(SKY_BLUE "Japan\n" RESET);
   } else {
-    printf(BLUE "not Japan\n" RESET);
+    printf(SKY_BLUE "not Japan\n" RESET);
   }
 }
 
@@ -124,10 +124,17 @@ gbc* create_gbc(const char* ROM_file) {
   // Added the ROM to the core
   core->ROM = calloc(1, sizeof(rom));
   load_ROM(core , ROM_file);
+  
+  // Added the CPU registers to the core
+  core->Cregisters = (cpu_registers) {.A = 0x11, .F = 0x80,
+                                      .B = 0x00, .C = 0x00,
+                                      .D = 0xFF, .E = 0x56,
+                                      .H = 0x00, .L = 0x0D,
+                                      .SP = 0xFFFE, .PC = 0x0100};
   return core;
 }
 
-// Kill the core of the emulator
+// Kill the core of the emulator 
 void kill_gbc(gbc* core) {
   free(core->ROM->data);
   core->ROM->data = NULL;
