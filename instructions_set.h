@@ -3,8 +3,8 @@
 
 #include "gbc.h"
 
-// Process the current instruction of the core
-void instruction_process(gbc* core);
+// procces the CPU instruction and returns the T-cycle use by this instruction
+uint8_t instruction_process(gbc* core);
 
 #endif
 

@@ -8,6 +8,7 @@
 #include "colors.h"
 #include "instructions_set.h"
 #include "memory.h"
+#include "clock.h"
 
 ////////////// Definitions /////////////
 
@@ -29,18 +30,13 @@
 
 ////////////// Functions /////////////
 
-// Read the ROM file at the address
-// It returns an uint8_t corresponding to the read values
-uint8_t read_ROM(gbc* core,  const uint32_t address) {
-  return core->ROM->data[address];
-}
-
 void cycle(gbc* core){
-  clock_update(core);
-  core->opcode = read_ROM(core, core->Cregisters.PC);
+  /// regard for interruptions ///
+  core->opcode = read_memory(core, core->Cregisters.PC);
   core->Cregisters.PC += 1;
   printf("instruction :" MAGENTA_VIBRANT " %02x\n" RESET, core->opcode);
-  instruction_process(core);
+  uint8_t cycles = instruction_process(core);
+  clock_update(core, cycles);
 }
 
 int main() {

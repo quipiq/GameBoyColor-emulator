@@ -10,7 +10,8 @@
 
 ////////////// Functions /////////////
 
-void instruction_process(gbc* core){
+// procces the CPU instruction and returns the T-cycle use by this instruction
+uint8_t instruction_process(gbc* core){
   switch ((core->opcode)>>6){
     case 0b00 : 
       printf("00\n");

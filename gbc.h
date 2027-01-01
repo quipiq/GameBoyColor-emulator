@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef struct rom {
   uint8_t* data;
@@ -13,6 +14,7 @@ typedef struct rom {
   uint8_t dest_code;
   uint16_t ROM_size;
   uint16_t RAM_size;
+  bool IME;
 } rom;
 
 typedef struct cpu_registers {
@@ -42,6 +44,7 @@ typedef struct gbc {
   uint8_t opcode;
   cpu_registers Cregisters; // CPU registers
   uint16_t clock; // intern clock of the CPU 
+  uint8_t TIMA_delay;
 } gbc;
 
 // Load the ROM file into the ROM memory of the gbc core
